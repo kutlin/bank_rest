@@ -1,0 +1,139 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-users
+      author: codex
+      createTable:
+        tableName: users
+        columns:
+          - column:
+              name: id
+              type: BIGSERIAL
+              constraints:
+                primaryKey: true
+                nullable: false
+          - column:
+              name: username
+              type: VARCHAR(255)
+              constraints:
+                nullable: false
+                unique: true
+          - column:
+              name: password_hash
+              type: VARCHAR(255)
+              constraints:
+                nullable: false
+          - column:
+              name: role
+              type: VARCHAR(20)
+              constraints:
+                nullable: false
+          - column:
+              name: status
+              type: VARCHAR(20)
+              constraints:
+                nullable: false
+
+  - changeSet:
+      id: 002-create-cards
+      author: codex
+      createTable:
+        tableName: cards
+        columns:
+          - column:
+              name: id
+              type: BIGSERIAL
+              constraints:
+                primaryKey: true
+                nullable: false
+          - column:
+              name: encrypted_pan
+              type: VARCHAR(512)
+              constraints:
+                nullable: false
+                unique: true
+          - column:
+              name: pan_last4
+              type: VARCHAR(4)
+              constraints:
+                nullable: false
+          - column:
+              name: owner_name
+              type: VARCHAR(255)
+              constraints:
+                nullable: false
+          - column:
+              name: expiration_date
+              type: DATE
+              constraints:
+                nullable: false
+          - column:
+              name: status
+              type: VARCHAR(20)
+              constraints:
+                nullable: false
+          - column:
+              name: balance
+              type: NUMERIC(19,2)
+              constraints:
+                nullable: false
+          - column:
+              name: user_id
+              type: BIGINT
+              constraints:
+                nullable: false
+                foreignKeyName: fk_cards_users
+                references: users(id)
+
+  - changeSet:
+      id: 003-create-transfers
+      author: codex
+      createTable:
+        tableName: transfers
+        columns:
+          - column:
+              name: id
+              type: BIGSERIAL
+              constraints:
+                primaryKey: true
+                nullable: false
+          - column:
+              name: from_card_id
+              type: BIGINT
+              constraints:
+                nullable: false
+                foreignKeyName: fk_transfers_from_card
+                references: cards(id)
+          - column:
+              name: to_card_id
+              type: BIGINT
+              constraints:
+                nullable: false
+                foreignKeyName: fk_transfers_to_card
+                references: cards(id)
+          - column:
+              name: amount
+              type: NUMERIC(19,2)
+              constraints:
+                nullable: false
+          - column:
+              name: status
+              type: VARCHAR(20)
+              constraints:
+                nullable: false
+          - column:
+              name: created_at
+              type: TIMESTAMP WITH TIME ZONE
+              constraints:
+                nullable: false
+
+  - changeSet:
+      id: 004-enable-pgcrypto
+      author: codex
+      changes:
+        - sql: CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+  - changeSet:
+      id: 005-insert-admin-user
+      author: codex
+      changes:
+        - sql: INSERT INTO users (username, password_hash, role, status) VALUES ('admin', crypt('admin', gen_salt('bf')), 'ROLE_ADMIN', 'ACTIVE') ON CONFLICT (username) DO NOTHING;

@@ -1,0 +1,47 @@
+openapi: 3.0.3
+info:
+  title: Bank Cards REST API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/auth/login:
+    post:
+      summary: Login and receive JWT token
+  /api/admin/users:
+    get:
+      summary: List all users (ADMIN)
+    post:
+      summary: Create user (ADMIN)
+  /api/admin/users/{id}/block:
+    patch:
+      summary: Block user (ADMIN)
+  /api/admin/users/{id}/activate:
+    patch:
+      summary: Activate user (ADMIN)
+  /api/admin/cards:
+    get:
+      summary: List all cards (ADMIN)
+    post:
+      summary: Create card (ADMIN)
+  /api/admin/cards/{id}/block:
+    patch:
+      summary: Block card (ADMIN)
+  /api/admin/cards/{id}/activate:
+    patch:
+      summary: Activate card (ADMIN)
+  /api/admin/cards/{id}:
+    delete:
+      summary: Delete card (ADMIN)
+  /api/user/cards:
+    get:
+      summary: List current user cards with filtering and pagination
+  /api/user/cards/{id}/request-block:
+    patch:
+      summary: Request card block (USER)
+  /api/user/transfers:
+    post:
+      summary: Transfer between own cards (USER)
+  /api/user/transfers/balance/{cardId}:
+    get:
+      summary: Get own card balance (USER)

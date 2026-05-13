@@ -1,0 +1,34 @@
+version: "3.9"
+services:
+  postgres:
+    image: postgres:16
+    container_name: bankcards-postgres
+    environment:
+      POSTGRES_DB: bankcards
+      POSTGRES_USER: bankcards
+      POSTGRES_PASSWORD: bankcards
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  app:
+    image: maven:3.9.8-eclipse-temurin-17
+    container_name: bankcards-app
+    working_dir: /app
+    volumes:
+      - ./:/app
+    command: mvn spring-boot:run
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/bankcards
+      DB_USER: bankcards
+      DB_PASSWORD: bankcards
+      JWT_SECRET: bankcards-secret-key-bankcards-secret-key
+      PAN_ENCRYPTION_KEY: 12345678901234567890123456789012
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
